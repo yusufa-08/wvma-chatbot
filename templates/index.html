@@ -1,473 +1,65 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>WVMA Chatbot</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant:wght@500;600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --wvma-green: #1E5449;
-            --wvma-cream: #F4ECE2;
-            --wvma-sage: #E8EADF;
-            --wvma-mint: #EAF9F1;
-            --wvma-white: #FFFFFF;
-            --wvma-ink: #191614;
-            --wvma-muted: #5c564f;
-            --wvma-line: #e4e0d8;
-        }
-
-        html, body {
-            margin: 0;
-            min-height: 100%;
-            background: var(--wvma-cream);
-            color: var(--wvma-ink);
-            font-family: Inter, sans-serif;
-        }
-
-        #chat-toggle {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            background-color: var(--wvma-green);
-            color: #fff;
-            border: none;
-            border-radius: 50%;
-            width: 60px;
-            height: 60px;
-            font-size: 28px;
-            cursor: pointer;
-            z-index: 1000;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-        }
-
-        #chatbox {
-            display: none;
-            position: fixed;
-            bottom: 90px;
-            right: 20px;
-            width: 360px;
-            height: 540px;
-            background-color: var(--wvma-cream);
-            border: 1px solid var(--wvma-line);
-            border-radius: 8px;
-            box-shadow: 0 8px 24px rgba(30, 84, 73, 0.18);
-            flex-direction: column;
-            z-index: 999;
-            overflow: hidden;
-            resize: both;
-            min-width: 280px;
-            min-height: 320px;
-            font-family: Inter, sans-serif;
-            color: var(--wvma-ink);
-        }
-
-        #chat-header {
-            background-color: var(--wvma-green);
-            color: #fff;
-            padding: 12px 14px;
-            font-family: Cormorant, serif;
-            font-size: 22px;
-            font-weight: 600;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            cursor: move;
-        }
-
-        #chat-header button {
-            background: none;
-            color: #fff;
-            border: none;
-            font-size: 20px;
-            cursor: pointer;
-        }
-
-        .quick-replies {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            padding: 10px 12px 0;
-            background-color: var(--wvma-cream);
-        }
-
-        .quick-replies button {
-            background-color: var(--wvma-green);
-            color: #fff;
-            border: none;
-            border-radius: 5px;
-            padding: 7px 12px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            font-family: inherit;
-        }
-
-        .quick-replies button:hover {
-            background-color: #163f37;
-            color: #fff;
-        }
-
-        #chat-messages {
-            flex: 1;
-            padding: 12px;
-            overflow-y: auto;
-            font-family: Inter, sans-serif;
-            font-size: 14px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            background-color: var(--wvma-cream);
-        }
-
-        #user-input {
-            display: flex;
-            border-top: 1px solid var(--wvma-line);
-            background: var(--wvma-cream);
-        }
-
-        #user-input input {
-            flex: 1;
-            border: none;
-            padding: 12px;
-            font-size: 14px;
-            background: transparent;
-            color: var(--wvma-ink);
-            font-family: inherit;
-        }
-
-        #user-input button {
-            background-color: var(--wvma-green);
-            color: #fff;
-            border: none;
-            padding: 12px 16px;
-            cursor: pointer;
-            font-family: inherit;
-            font-weight: 600;
-        }
-
-        #chatbox,
-        #chat-header,
-        .quick-replies,
-        #chat-messages,
-        #user-input,
-        .message,
-        .quick-replies button {
-            box-sizing: border-box;
-        }
-
-        .message-container {
-            display: flex;
-            flex-direction: column;
-            max-width: 92%;
-        }
-
-        .message-container.user {
-            align-self: flex-end;
-            align-items: flex-end;
-        }
-
-        .message-container.bot {
-            align-self: flex-start;
-            align-items: flex-start;
-        }
-
-        .message {
-            padding: 10px 12px;
-            border-radius: 8px;
-            font-size: 14px;
-            line-height: 1.45;
-            word-wrap: break-word;
-        }
-
-        .message-container.user .message {
-            background-color: var(--wvma-green);
-            color: #fff;
-            border-bottom-right-radius: 4px;
-        }
-
-        .message-container.bot .message {
-            background-color: var(--wvma-sage);
-            color: var(--wvma-ink);
-            border: 1px solid #d9ddd2;
-            border-radius: 8px;
-            border-bottom-left-radius: 4px;
-            width: 100%;
-        }
-
-        .name {
-            font-weight: 600;
-            font-size: 11px;
-            color: var(--wvma-green);
-            margin: 0 4px 4px;
-        }
-
-        .reply-card p {
-            margin: 8px 0 0;
-        }
-
-        .reply-title {
-            font-family: Cormorant, serif;
-            font-weight: 600;
-            font-size: 22px;
-            color: var(--wvma-green);
-            margin-bottom: 2px;
-        }
-
-        .reply-meta,
-        .reply-note,
-        .place-role {
-            color: var(--wvma-muted);
-            font-size: 12px;
-        }
-
-        .reply-note {
-            margin-top: 8px;
-        }
-
-        .prayer-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 8px;
-            font-size: 13px;
-            background: var(--wvma-white);
-        }
-
-        .prayer-table th,
-        .prayer-table td {
-            text-align: left;
-            padding: 6px 8px;
-            border-bottom: 1px solid #ececec;
-        }
-
-        .prayer-table tbody tr:nth-child(even) {
-            background: var(--wvma-mint);
-        }
-
-        .prayer-table thead th {
-            color: var(--wvma-ink);
-            font-weight: 700;
-            font-size: 12px;
-            background: var(--wvma-white);
-        }
-
-        .prayer-table td:nth-child(2),
-        .prayer-table td:nth-child(3),
-        .prayer-table th:nth-child(2),
-        .prayer-table th:nth-child(3) {
-            text-align: right;
-        }
-
-        .place {
-            margin-top: 10px;
-            padding-top: 8px;
-            border-top: 1px solid var(--wvma-line);
-        }
-
-        .place-name {
-            font-weight: 700;
-        }
-
-        .place-address {
-            margin: 2px 0 4px;
-        }
-
-        .time-row {
-            display: flex;
-            justify-content: space-between;
-            margin-top: 8px;
-            padding-top: 6px;
-            border-top: 1px solid var(--wvma-line);
-        }
-
-        .reply-link {
-            color: var(--wvma-green);
-            font-weight: 600;
-        }
-
-        .message-container.user .reply-link {
-            color: #fff;
-        }
-
-        @media (max-width: 420px) {
-            #chatbox {
-                right: 8px;
-                left: 8px;
-                width: auto;
-                bottom: 84px;
-                height: min(540px, calc(100vh - 110px));
-            }
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#164837">
+  <meta name="description" content="Ask the West Valley Muslim Association about prayer times, programs, events, and campuses.">
+  <title>Ask WVMA | West Valley Muslim Association</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='chat.css') }}">
+  <script src="{{ url_for('static', filename='chat.js') }}" defer></script>
 </head>
-
-<body>
-
-    <button id="chat-toggle" onclick="toggleChat()">💬</button>
-
-    <div id="chatbox">
-        <div id="chat-header">
-            <span>WVMA Chatbot</span>
-            <button onclick="toggleChat()">&times;</button>
-        </div>
-
-        <div class="quick-replies">
-            <button onclick="sendQuickMessage('What are the prayer times today?')">Prayer Times</button>
-            <button onclick="sendQuickMessage('Where are the masjid locations?')">Locations</button>
-            <button onclick="sendQuickMessage('What upcoming events are there?')">Events</button>
-            <button onclick="sendQuickMessage('How can I contact you?')">Contact</button>
-            <button onclick="sendQuickMessage('How can I donate?')">Donate</button>
-        </div>
-
-        <div id="chat-messages">
-            <div class="message-container bot">
-                <span class="name">WVMA Assistant</span>
-                <div class="message">Assalamu alaikum! I can help with prayer times, locations, events, contact info, and donations.</div>
-            </div>
-        </div>
-
-        <div id="user-input">
-            <input type="text" id="message" placeholder="Ask about prayer times, events, locations...">
-            <button onclick="sendMessage()">Send</button>
-        </div>
+<body class="{{ 'embedded' if embedded else 'standalone' }}"
+      data-embedded="{{ 'true' if embedded else 'false' }}"
+      data-embed-origins="{{ embed_origins | tojson | forceescape }}"
+      data-ask-url="{{ url_for('ask') }}" data-max-message="{{ max_message_chars }}">
+  <main class="app-shell" aria-labelledby="chat-title">
+    {% if not embedded %}
+    <div class="page-top">
+      <a class="back-link" href="https://wvmuslim.org/" rel="noopener noreferrer">West Valley Muslim Association</a>
+      <a class="page-contact" href="https://wvmuslim.org/contact-us/" target="_blank" rel="noopener noreferrer">Contact WVMA <span aria-hidden="true">↗</span></a>
     </div>
-
-    <script>
-        const ALLOWED_TAGS = new Set([
-            'A', 'BR', 'DIV', 'P', 'SPAN', 'STRONG', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TH', 'TD'
-        ]);
-
-        document.addEventListener("DOMContentLoaded", function () {
-            document.getElementById("chatbox").style.display = "none";
-        });
-
-        function sanitizeBotHtml(dirtyHtml) {
-            const template = document.createElement('template');
-            template.innerHTML = dirtyHtml;
-            const walker = document.createTreeWalker(template.content, NodeFilter.SHOW_ELEMENT);
-            const toRemove = [];
-
-            while (walker.nextNode()) {
-                const node = walker.currentNode;
-                if (!ALLOWED_TAGS.has(node.tagName)) {
-                    toRemove.push(node);
-                    continue;
-                }
-
-                [...node.attributes].forEach(attr => {
-                    const name = attr.name.toLowerCase();
-                    if (node.tagName === 'A' && name === 'href') {
-                        const href = attr.value.trim();
-                        const safe = href.startsWith('https://') || href.startsWith('mailto:') || href.startsWith('tel:');
-                        if (!safe) node.removeAttribute(attr.name);
-                        else {
-                            node.setAttribute('target', '_blank');
-                            node.setAttribute('rel', 'noopener noreferrer');
-                        }
-                    } else if (!['class', 'href', 'target', 'rel'].includes(name)) {
-                        node.removeAttribute(attr.name);
-                    }
-                });
-            }
-
-            toRemove.forEach(node => {
-                const parent = node.parentNode;
-                while (node.firstChild) parent.insertBefore(node.firstChild, node);
-                parent.removeChild(node);
-            });
-
-            return template.innerHTML;
-        }
-
-        function appendMessage(text, sender) {
-            const messageContainer = document.createElement('div');
-            messageContainer.className = `message-container ${sender}`;
-
-            const nameElement = document.createElement('span');
-            nameElement.className = 'name';
-            nameElement.textContent = sender === 'bot' ? 'WVMA Assistant' : 'You';
-
-            const messageDiv = document.createElement('div');
-            messageDiv.className = 'message';
-
-            if (sender === 'bot') {
-                messageDiv.innerHTML = sanitizeBotHtml(text);
-            } else {
-                messageDiv.textContent = text;
-            }
-
-            messageContainer.appendChild(nameElement);
-            messageContainer.appendChild(messageDiv);
-            document.getElementById('chat-messages').appendChild(messageContainer);
-            document.getElementById('chat-messages').scrollTop = document.getElementById('chat-messages').scrollHeight;
-        }
-
-        function sendMessage() {
-            const messageInput = document.getElementById('message');
-            const messageText = messageInput.value.trim();
-            if (!messageText) return;
-
-            appendMessage(messageText, 'user');
-            fetchMessage(messageText);
-            messageInput.value = '';
-        }
-
-        function fetchMessage(messageText) {
-            fetch('/ask', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ message: messageText })
-            })
-                .then(response => response.json())
-                .then(data => {
-                    appendMessage(data.reply, 'bot');
-                })
-                .catch(() => {
-                    appendMessage('Sorry, I could not reach the assistant just now. Please try again.', 'bot');
-                });
-        }
-
-        function sendQuickMessage(messageText) {
-            appendMessage(messageText, 'user');
-            fetchMessage(messageText);
-        }
-
-        function toggleChat() {
-            const chatbox = document.getElementById("chatbox");
-            chatbox.style.display = (chatbox.style.display === "none" || chatbox.style.display === "") ? "flex" : "none";
-        }
-
-        const header = document.getElementById("chat-header");
-        let isDragging = false;
-        let offsetX, offsetY;
-
-        header.addEventListener("mousedown", (e) => {
-            isDragging = true;
-            offsetX = e.clientX - header.getBoundingClientRect().left;
-            offsetY = e.clientY - header.getBoundingClientRect().top;
-            document.body.style.userSelect = "none";
-        });
-
-        document.addEventListener("mousemove", (e) => {
-            if (!isDragging) return;
-            const chatbox = document.getElementById("chatbox");
-            chatbox.style.left = `${e.clientX - offsetX}px`;
-            chatbox.style.top = `${e.clientY - offsetY}px`;
-        });
-
-        document.addEventListener("mouseup", () => {
-            isDragging = false;
-            document.body.style.userSelect = "auto";
-        });
-
-        document.getElementById('message').addEventListener('keydown', function (e) {
-            if (e.key === 'Enter') sendMessage();
-        });
-    </script>
-
+    {% endif %}
+    <section class="chat-panel" aria-label="WVMA chat">
+      <header class="chat-header">
+        <div class="brand-mark" aria-hidden="true">WV</div>
+        <div class="brand-copy">
+          <h1 id="chat-title">Ask WVMA</h1>
+          <p>Mosque information assistant</p>
+        </div>
+        <div class="header-actions">
+          <button class="header-button" type="button" id="clear-chat" aria-label="Clear chat" title="Clear chat">Clear</button>
+          {% if embedded %}<button class="header-button close-button" id="close-chat" type="button" aria-label="Close chat" title="Close chat">×</button>{% endif %}
+        </div>
+      </header>
+      <div class="chat-scroll" id="chat-scroll" tabindex="0" aria-label="Conversation">
+        <div class="intro" id="intro">
+          <div class="intro-mark" aria-hidden="true"><span>WV</span></div>
+          <h2>Assalamu alaykum.</h2>
+          <p>How can we help? Ask about prayers, events, our campuses, or WVMA programs.</p>
+        </div>
+        <div id="suggestions" class="suggestions" aria-label="Suggested questions">
+          <button class="suggestion" type="button" data-question="What are today's prayer times?"><span class="suggestion-label">Prayer times</span><span class="suggestion-detail">Today's athan and iqamah</span><span aria-hidden="true" class="suggestion-arrow">›</span></button>
+          <button class="suggestion" type="button" data-question="What time is Jumu'ah?"><span class="suggestion-label">Jumu'ah</span><span class="suggestion-detail">Friday prayer schedule</span><span aria-hidden="true" class="suggestion-arrow">›</span></button>
+          <button class="suggestion" type="button" data-question="What events are this weekend?"><span class="suggestion-label">Upcoming events</span><span class="suggestion-detail">What's happening this weekend</span><span aria-hidden="true" class="suggestion-arrow">›</span></button>
+          <button class="suggestion" type="button" data-question="Where are WVMA's locations?"><span class="suggestion-label">Our campuses</span><span class="suggestion-detail">Locations and directions</span><span aria-hidden="true" class="suggestion-arrow">›</span></button>
+        </div>
+        <div class="messages" id="messages" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Messages"></div>
+      </div>
+      <div class="composer-area">
+        <div id="chat-status" class="status" role="status" aria-live="polite"></div>
+        <form class="composer" id="chat-form">
+          <label for="chat-input" class="visually-hidden">Your question</label>
+          <textarea id="chat-input" name="message" placeholder="Ask a question…" maxlength="{{ max_message_chars }}" rows="1" required></textarea>
+          <button type="submit" class="send-button" id="send-button" aria-label="Send question" title="Send question">Send <span aria-hidden="true">↑</span></button>
+        </form>
+        <p class="privacy-note">AI may process questions through Gemini and make mistakes. Avoid sharing private information. <a href="https://wvmuslim.org/contact-us/" target="_blank" rel="noopener noreferrer">Contact WVMA</a>.</p>
+      </div>
+    </section>
+    {% if not embedded %}
+    <p class="page-footer">For personal religious questions, <a href="https://wvmuslim.org/connect-with-imam-basil/" target="_blank" rel="noopener noreferrer">connect with the Imam</a>.</p>
+    {% endif %}
+  </main>
+  <noscript><p class="noscript">This assistant requires JavaScript. <a href="https://wvmuslim.org/">Visit the WVMA website</a>.</p></noscript>
 </body>
-
 </html>
